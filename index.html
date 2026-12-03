@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dx0u/RJ9SfhqdJpkDDHt3pKwyGKjKPxo2PFq1VGo4fU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QS0V0HI5X6BOXtSdu5W3iXCJVir5AF4flrBrxGA1oO0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -188,19 +188,25 @@ header, header .wk{position:relative;z-index:45!important}
 }
 .today-pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
 .today-pill .tp-mob{display:none}
+.rp-kpis .rp-kpi .k-num{font-size:1.55rem!important;line-height:1.25!important;margin:6px 0 2px!important;gap:5px!important;flex-wrap:wrap!important;align-items:baseline!important}
 @media(max-width:640px){
-  header{flex-wrap:wrap!important;row-gap:6px!important}
-  header .brand{flex:1 1 auto!important;min-width:0!important}
-  header .wk{max-width:none!important;flex:0 0 auto!important}
   .today-pill{
-    order:3;flex:1 1 100%!important;width:100%!important;
-    justify-content:center;padding:4px 10px!important;
-    font-size:0.72rem!important;border-radius:9px!important;
-    margin:0!important;background:var(--sf)!important;
-    border:1px solid var(--bd2)!important;
+    display:flex!important;width:100%!important;
+    justify-content:center;align-items:center;
+    padding:4px 10px!important;
+    font-size:0.72rem!important;border-radius:10px!important;
+    margin:0 0 9px!important;background:var(--sf)!important;
+    border:1px solid var(--bd)!important;
   }
+  body[data-sec="ov"] .today-pill{display:none!important}
   .today-pill .tp-desk{display:none!important}
   .today-pill .tp-mob{display:inline!important}
+  .rp-kpis{gap:8px!important;margin-bottom:10px!important}
+  .rp-kpis .rp-kpi{padding:10px 9px!important;border-radius:13px!important;min-width:0!important;overflow:hidden!important}
+  .rp-kpis .rp-kpi .k-top{font-size:0.69rem!important;line-height:1.35!important}
+  .rp-kpis .rp-kpi .k-num{font-size:1.05rem!important;font-weight:800!important;letter-spacing:-0.3px!important;margin:5px 0 0!important;gap:4px!important}
+  .rp-kpis .rp-kpi .k-num .rp-val{direction:ltr;unicode-bidi:isolate;word-break:break-all}
+  .rp-kpis .rp-kpi .k-num small{font-size:0.65rem!important}
   .cal-board-cd .row.sb{flex-direction:column;align-items:flex-start;gap:4px}
   .cal-d{min-height:54px!important;padding:4px 2px 7px!important}
   .cal-sub-dates{font-size:0.5625rem!important;gap:3px!important}
@@ -520,6 +526,18 @@ body[data-sec="lrn"] #pv,body[data-sec="lrn"] #wl,body[data-sec="lrn"] #nx,body[
 .ntf-ch-grp label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600}
 .ntf-t-pill{display:inline-flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--bd2);border-radius:8px;padding:2px 7px;font-size:0.75rem;font-weight:700;direction:ltr}
 .ntf-t-pill button{padding:0 4px!important;min-height:auto!important;background:transparent!important;color:var(--er)!important;font-size:0.7188rem!important}
+@media(max-width:640px){
+  #ntfMdl .cd.mdl{padding:13px 12px!important;border-radius:16px!important}
+  #ntfMdl h2{font-size:0.9rem!important}
+  #ntfMdl .ntf-row-card{padding:8px 9px!important;margin-bottom:7px!important;border-radius:11px!important}
+  #ntfMdl .ntf-row-card h3{font-size:0.76rem!important;gap:4px!important;margin-bottom:4px!important}
+  #ntfMdl .ntf-ch-grp{gap:6px!important;font-size:0.68rem!important}
+  #ntfMdl .ntf-ch-grp input[type=checkbox]{width:14px!important;height:14px!important}
+  #ntfMdl .mu{font-size:0.68rem!important;line-height:1.5!important}
+  #ntfMdl .ntf-t-pill{font-size:0.68rem!important;padding:1px 6px!important;border-radius:7px!important}
+  #ntfMdl input[type=time],#ntfMdl select{min-height:32px!important;padding:4px 6px!important;font-size:0.72rem!important;border-radius:8px!important}
+  #ntfMdl button{min-height:32px!important;padding:5px 9px!important;font-size:0.72rem!important;border-radius:8px!important}
+}
 .cat-mgr-panel[hidden]{display:none!important}
 .cat-mgr-panel .mu{font-size:.72rem;line-height:1.7}
 @media(max-width:640px){
@@ -1891,7 +1909,7 @@ button.p.btn-plus{
   header .wk::-webkit-scrollbar{display:none}
   header .wk button{flex:0 0 auto!important;min-height:32px!important;padding:5px 7px!important;font-size:.72rem!important;border-radius:8px!important;box-shadow:none!important}
   header .wk #wl{min-width:76px!important;font-size:.68rem!important}
-  nav#nav{display:flex!important;gap:5px!important;margin:0 -12px 12px!important;padding:3px 12px 7px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow-x:auto!important;white-space:nowrap!important;scrollbar-width:none!important}
+  nav#nav,.ia-subbar{display:none!important}
   nav#nav::-webkit-scrollbar{display:none}
   nav#nav button{flex:0 0 auto!important;min-height:32px!important;padding:6px 11px!important;border:1px solid var(--bd2)!important;border-radius:9px!important;background:var(--sf)!important;color:var(--mu)!important;font-size:.73rem!important;font-weight:600!important;box-shadow:none!important}
   nav#nav button.on,nav#nav button.active{background:var(--ac)!important;color:var(--act)!important;border-color:var(--ac)!important}
@@ -3466,7 +3484,7 @@ function renderNtfSettingsModal(){
     <label><input type="checkbox" data-ntf-ch="${k}.app" ${r.app?'checked':''}> 📱 در اپ</label>
     <label><input type="checkbox" data-ntf-ch="${k}.tg" ${r.tg?'checked':''}> ✈️ تلگرام</label>
   </div>`;
-  const instTimesHtml=(cfg.inst.times||[]).map((t,idx)=>`<span class="ntf-t-pill">${fa(t)} <button type="button" data-a="ntfDelInstTime" data-i="${idx}" title="حذف ساعت">✕</button></span>`).join('');
+  const instTimesHtml=(cfg.inst.times||[]).map((t,idx)=>`<span class="ntf-t-pill">${_toFaDig(t)} <button type="button" data-a="ntfDelInstTime" data-i="${idx}" title="حذف ساعت">✕</button></span>`).join('');
   body.innerHTML=`
     <div class="row sb" style="background:var(--sf2);padding:10px 12px;border-radius:14px;border:1px solid var(--bd2);margin-bottom:10px">
       <div>
@@ -3812,20 +3830,21 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       return r.ok;
     }catch(e){if(e&&e.name==='AbortError')return false;if(!silent)setTgMsg('خطا در ارسال به تلگرام');return false}
   };
-  // قالب‌بندی شکیل و گرافیکی پیام‌های ارسالی به تلگرام
+  // قالب‌بندی مینیمال و شکیل پیام‌های ارسالی به تلگرام
   function formatTgRichCard(title,body,kind='info'){
-    const cfg={
-      inst:{badge:'💳 یادآور قسط',bar:'▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬',tip:'💡 موجودی حساب را برای تسویه به‌موقع آماده کنید.'},
-      event:{badge:'🎯 تقویم رویداد',bar:'▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬',tip:'✨ برنامه و آمادگی‌های لازم را در اولویت قرار دهید.'},
-      sched:{badge:'⏳ تایم‌بلاک ۵ دقیقه‌ای',bar:'────────────────',tip:'🎯 ۵ دقیقه تا شروع؛ آماده تمرکز شوید.'},
-      prayer:{badge:'🕌 اوقات شرعی',bar:'────────────────',tip:'🕊️ لحظاتی برای آرامش و توجه.'},
-      pomo:{badge:'⏱️ تایمر تمرکز',bar:'────────────────',tip:'🧠 ریتم تمرکز را حفظ کنید.'},
-      ok:{badge:'🔔 اطلاع‌رسانی پلنر',bar:'────────────────',tip:'✅ ثبت و همگام‌سازی شد.'},
-      info:{badge:'✨ پلنر هوشمند',bar:'────────────────',tip:''}
-    }[kind]||{badge:'🔔 پلنر هوشمند',bar:'────────────────',tip:''};
-    const lines=String(body||'').split(/\n+/).filter(Boolean).map(ln=>`  ▫️ ${esc(ln)}`).join('\n');
+    const badges={
+      inst:'💳 یادآور قسط',
+      event:'🎯 رویداد',
+      sched:'⏳ برنامه ساعتی',
+      prayer:'🕌 اوقات شرعی',
+      pomo:'⏱️ تایمر تمرکز',
+      ok:'🔔 پلنر',
+      info:'✦ پلنر'
+    };
+    const badge=badges[kind]||'🔔 پلنر';
+    const lines=String(body||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(ln=>`• ${esc(ln)}`).join('\n');
     const clk=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
-    return `╔══════════════════════╗\n  <b>${cfg.badge}</b>\n╚══════════════════════╝\n📌 <b>${esc(title)}</b>\n<code>${cfg.bar}</code>\n${lines}${cfg.tip?`\n<code>${cfg.bar}</code>\n<i>${esc(cfg.tip)}</i>`:''}\n\n🕒 <code>${clk}</code> · <b>پلنر هفتگی</b>`;
+    return `<b>${badge}</b> · <b>${esc(title)}</b>\n${lines}\n<small><code>${clk}</code> · پلنر هفتگی</small>`;
   }
   const origNotif=window.sendNotif;
   window.sendNotif=function(title,body,kind='info',force=false){
@@ -7949,11 +7968,11 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         </div>
       </div>
     </div>
-    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="td-kpi"><div class="k-top"><span>کل درآمد (${scopeLabel})</span></div><div class="k-num" style="color:var(--ok);font-size:1.65rem;flex-wrap:wrap">${fMo(totI)}<small style="white-space:nowrap">تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>کل هزینه (${scopeLabel})</span></div><div class="k-num" style="color:var(--er);font-size:1.65rem;flex-wrap:wrap">${fMo(totE)}<small style="white-space:nowrap">تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>تراز خالص (${fa(sr)}٪ پس‌انداز)</span></div><div class="k-num" style="color:${totNet>=0?'var(--ok)':'var(--er)'};font-size:1.65rem;flex-wrap:wrap">${fMo(totNet)}<small style="white-space:nowrap">تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>میانگین خرج روزانه</span></div><div class="k-num" style="color:var(--wn);font-size:1.65rem;flex-wrap:wrap">${fMo(avgDailyExp)}<small style="white-space:nowrap">تومان / روز</small></div></div>
+    <div class="tiles rp-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="td-kpi rp-kpi"><div class="k-top"><span>کل درآمد (${scopeLabel})</span></div><div class="k-num" style="color:var(--ok)"><span class="rp-val">${fMo(totI)}</span><small>تومان</small></div></div>
+      <div class="td-kpi rp-kpi"><div class="k-top"><span>کل هزینه (${scopeLabel})</span></div><div class="k-num" style="color:var(--er)"><span class="rp-val">${fMo(totE)}</span><small>تومان</small></div></div>
+      <div class="td-kpi rp-kpi"><div class="k-top"><span>تراز خالص (${fa(sr)}٪ پس‌انداز)</span></div><div class="k-num" style="color:${totNet>=0?'var(--ok)':'var(--er)'}"><span class="rp-val">${fMo(totNet)}</span><small>تومان</small></div></div>
+      <div class="td-kpi rp-kpi"><div class="k-top"><span>میانگین خرج روزانه</span></div><div class="k-num" style="color:var(--wn)"><span class="rp-val">${fMo(avgDailyExp)}</span><small>تومان / روز</small></div></div>
     </div>
     ${visualChartHtml}
     <div class="cd">
@@ -9578,30 +9597,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     </div>`;
   }
 
-  function viewQuarterlyFinSkill(){
-    const ms=[2,1,0].map(off=>{
-      const p=pvM(hs.y,hs.m,off),M=mdat(p.y,p.m),n=ML(p.y,p.m);
-      let sMin=0;
-      for(let d=1;d<=n;d++){
-        const dt=j2d(p.y,p.m,d),wk=sat(dt).toISOString().slice(0,10),di_=(dt.getDay()+1)%7;
-        const dObj=S[wk]&&S[wk].days&&S[wk].days[di_];
-        if(dObj)sMin+=dayMin(dObj);
-      }
-      const sr=M.I>0?Math.round(100*(M.I-M.E)/M.I):0;
-      return {lbl:PM[p.m-1],I:M.I,E:M.E,bal:M.I-M.E,sr,sHr:+(sMin/60).toFixed(1)};
-    });
-    const sumI=sm_(ms.map(x=>x.I)),sumE=sm_(ms.map(x=>x.E)),sumHr=+(sm_(ms.map(x=>x.sHr))).toFixed(1);
-    return `<div class="cd"><div class="row sb" style="margin:0"><button data-a="hm" data-v="-1">› ماه قبل</button><h2 style="margin:0;font-size:1.0312rem">📅 مقایسه فصلی (۳ ماه منتهی به ${PM[hs.m-1]} ${fy(hs.y)})</h2><button data-a="hm" data-v="1">ماه بعد ‹</button></div></div>
-    <div class="cd">
-      <div class="wide"><table>
-        <tr><th>شاخص کلیدی</th>${ms.map(m=>`<th>${m.lbl}</th>`).join('')}<th>جمع ۳ ماه</th></tr>
-        <tr><td style="text-align:right;font-weight:700">🟢 درآمد (تومان)</td>${ms.map(m=>`<td style="color:var(--ok)">${mo(m.I)}</td>`).join('')}<td><b style="color:var(--ok)">${mo(sumI)}</b></td></tr>
-        <tr><td style="text-align:right;font-weight:700">🔴 هزینه (تومان)</td>${ms.map(m=>`<td style="color:var(--er)">${mo(m.E)}</td>`).join('')}<td><b style="color:var(--er)">${mo(sumE)}</b></td></tr>
-        <tr><td style="text-align:right;font-weight:700">💎 تراز خالص و پس‌انداز</td>${ms.map(m=>`<td style="color:${m.bal>=0?'var(--ok)':'var(--er)'}"><b>${mo(m.bal)}</b> <small>(${fa(m.sr)}٪)</small></td>`).join('')}<td><b style="color:${sumI-sumE>=0?'var(--ok)':'var(--er)'}">${mo(sumI-sumE)}</b></td></tr>
-        <tr><td style="text-align:right;font-weight:700">🎓 ساعات آموزش و تخصص</td>${ms.map(m=>`<td><b>${fa(m.sHr)} ساعت</b></td>`).join('')}<td><span class="bdg ok">${fa(sumHr)} ساعت</span></td></tr>
-      </table></div>
-    </div>`;
-  }
+
 
   function viewYearlyFinSkill(){
     const yr=hs.y||pp(new Date()).y;
@@ -9646,16 +9642,16 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
   }
 
   function renderFocusedAi(){
+    if(aiTab==='month')aiTab='fin';
     const modes=[
       ['fin','💰 تحلیل مالی و ثروت'],
       ['skill','🎓 تحلیل آموزش و تخصص'],
       ['hidden','🧠 الگوهای پنهان'],
-      ['month','📅 مقایسه ۳ ماهه'],
       ['year','🔭 چشم‌انداز یکساله']
     ];
     const nav=`<div class="ai-nav">${modes.map(m=>`<button class="${aiTab===m[0]?'p':''}" data-a="aiTab14" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>`;
-    const body={fin:viewFinanceDeep,skill:viewSkillsDeep,hidden:viewHiddenFinanceSkill,month:viewQuarterlyFinSkill,year:viewYearlyFinSkill}[aiTab]();
-    return nav+body;
+    const body={fin:viewFinanceDeep,skill:viewSkillsDeep,hidden:viewHiddenFinanceSkill,year:viewYearlyFinSkill}[aiTab]||viewFinanceDeep;
+    return nav+body();
   }
 
   // ==================== ۳. ارتقای تب آمار آموزش و تخصص (vSt) با تفکیک موضوعات ====================
@@ -10769,11 +10765,22 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     const mobDateStr=`${wDay} · ${pd(nowDt)}`;
     const hdrEl=q('header');
     if(hdrEl){
-      let tp=hdrEl.querySelector('.today-pill');
+      let tp=document.querySelector('.today-pill');
       if(!tp){
         tp=document.createElement('div');
         tp.className='today-pill';
-        hdrEl.appendChild(tp);
+      }
+      const isMob=window.matchMedia('(max-width: 640px)').matches;
+      if(isMob){
+        if(tp.parentElement!==hdrEl.parentElement||tp.previousElementSibling!==hdrEl){
+          hdrEl.insertAdjacentElement('afterend',tp);
+        }
+      }else{
+        const wkEl=hdrEl.querySelector('.wk');
+        if(tp.parentElement!==hdrEl){
+          if(wkEl)hdrEl.insertBefore(tp,wkEl);
+          else hdrEl.appendChild(tp);
+        }
       }
       tp.innerHTML=`<i></i><span class="tp-desk">${esc(deskDateStr)}</span><span class="tp-mob">امروز: ${esc(mobDateStr)}</span>`;
     }
