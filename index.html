@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9I2b46t6vh12hwlZjEqzE25IlMelZD1YXjUtVhnQfpI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GshJAFGkXd8y3mT3DhGqJF31brRL60VcZua73A0uuw0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1534,6 +1534,16 @@ input::placeholder,textarea::placeholder{
   .cal-d{min-height:58px!important;padding:5px 2px 8px!important;border-radius:12px!important}
   .cal-d.tdy .cal-num span{width:22px;height:22px;font-size:0.75rem}
   .cal-pbar{left:4px;right:4px;bottom:2px;height:2.5px}
+}
+.cal-num-row{display:flex;align-items:baseline;justify-content:space-between;gap:4px;width:100%}
+.cal-sh-day{font-size:1rem;font-weight:900;line-height:1.15;color:var(--tx)}
+.cal-sub-dates{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:0.625rem;color:var(--mu);font-weight:600;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums}
+.cal-sub-dates .g-num{color:color-mix(in srgb,var(--tx) 75%,transparent)}
+.cal-sub-dates .h-num{color:color-mix(in srgb,var(--ac) 80%,var(--mu))}
+@media(max-width:640px){
+  .cal-sh-day{font-size:0.875rem!important}
+  .cal-sub-dates{font-size:0.5625rem!important;justify-content:center!important;gap:5px!important}
+  .cal-sub-dates .h-num{display:none}
 }
 .cal-day-panel{
   border-inline-start:4px solid var(--ac)!important;
@@ -4521,9 +4531,17 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         monthAgenda.push({d,tp:'مسکن/وام',t:rt.n||catL(rt.c),am:rt.a,done:true,col:'var(--ok)'});
       });
 
+      const gDay=dt.getDate();
+      let hDay='';
+      try{
+        const hp={};
+        new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'}).formatToParts(dt).forEach(p=>hp[p.type]=p.value);
+        if(hp.day)hDay=fa(hp.day);
+      }catch(e){}
       const pbarHtml=(tTot>0)?`<div class="cal-pbar"><i style="width:${tPct}%;background:${tPct===100?'var(--ok)':'var(--ac)'}"></i></div>`:'';
       cells+=`<div class="cal-d ${isToday?'tdy':''} ${isSel?'sel':''} ${isHol?'hol':''}" data-a="calSel" data-d="${d}">
-        <div class="cal-num"><span>${fa(d)}</span>${isToday?'<small class="bdg ok" style="font-size:0.5625rem;padding:1px 5px">امروز</small>':''}</div>
+        <div class="cal-num"><span class="cal-sh-day">${fa(d)}</span>${isToday?'<small class="bdg ok" style="font-size:0.5625rem;padding:1px 5px">امروز</small>':''}</div>
+        <div class="cal-sub-dates"><span class="g-num" title="میلادی">${fa(gDay)}</span>${hDay?`<span class="h-num" title="قمری">${hDay}</span>`:''}</div>
         <div class="cal-tags">${tags}</div>
         <div class="cal-dot-row">${dots}</div>
         ${pbarHtml}
@@ -4589,9 +4607,19 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     return `<div class="cd cal-hero-cd">
       <div class="fin-month-bar">
         <button data-a="hm" data-v="-1">› ماه قبل</button>
-        <div class="fin-month-mid">
-          <span>📅 ${PM[hs.m-1]} ${fy(hs.y)}</span>
-          ${(hs.y!==nowP.y||hs.m!==nowP.m)?`<button data-a="calNow">ماه جاری</button>`:''}
+        <div class="fin-month-mid" style="flex-direction:column;gap:1px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>📅 ${PM[hs.m-1]} ${fy(hs.y)}</span>
+            ${(hs.y!==nowP.y||hs.m!==nowP.m)?`<button data-a="calNow">ماه جاری</button>`:''}
+          </div>
+          <small class="mu" style="font-size:0.6562rem;font-weight:600" dir="ltr">${(()=>{
+            const d1=j2d(hs.y,hs.m,1),d2=j2d(hs.y,hs.m,n);
+            const m1=d1.toLocaleDateString('en',{month:'short'}),m2=d2.toLocaleDateString('en',{month:'short'});
+            const gy=d2.getFullYear();
+            let hLbl='';
+            try{hLbl=new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{month:'long',year:'numeric'}).format(d1)}catch(e){}
+            return `${m1===m2?m1:m1+' | '+m2} ${gy}${hLbl?' · '+hLbl:''}`;
+          })()}</small>
         </div>
         <button data-a="hm" data-v="1">ماه بعد ‹</button>
       </div>
@@ -7833,11 +7861,11 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         </div>
       </div>
     </div>
-    <div class="tiles">
-      <div class="td-kpi"><div class="k-top"><span>کل درآمد (${scopeLabel})</span></div><div class="k-num" style="color:var(--ok)">${fMo(totI)}<small>تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>کل هزینه (${scopeLabel})</span></div><div class="k-num" style="color:var(--er)">${fMo(totE)}<small>تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>تراز خالص (${fa(sr)}٪ پس‌انداز)</span></div><div class="k-num" style="color:${totNet>=0?'var(--ok)':'var(--er)'}">${fMo(totNet)}<small>تومان</small></div></div>
-      <div class="td-kpi"><div class="k-top"><span>میانگین خرج روزانه</span></div><div class="k-num" style="color:var(--wn)">${fMo(avgDailyExp)}<small>تومان / روز</small></div></div>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="td-kpi"><div class="k-top"><span>کل درآمد (${scopeLabel})</span></div><div class="k-num" style="color:var(--ok);font-size:1.65rem;flex-wrap:wrap">${fMo(totI)}<small style="white-space:nowrap">تومان</small></div></div>
+      <div class="td-kpi"><div class="k-top"><span>کل هزینه (${scopeLabel})</span></div><div class="k-num" style="color:var(--er);font-size:1.65rem;flex-wrap:wrap">${fMo(totE)}<small style="white-space:nowrap">تومان</small></div></div>
+      <div class="td-kpi"><div class="k-top"><span>تراز خالص (${fa(sr)}٪ پس‌انداز)</span></div><div class="k-num" style="color:${totNet>=0?'var(--ok)':'var(--er)'};font-size:1.65rem;flex-wrap:wrap">${fMo(totNet)}<small style="white-space:nowrap">تومان</small></div></div>
+      <div class="td-kpi"><div class="k-top"><span>میانگین خرج روزانه</span></div><div class="k-num" style="color:var(--wn);font-size:1.65rem;flex-wrap:wrap">${fMo(avgDailyExp)}<small style="white-space:nowrap">تومان / روز</small></div></div>
     </div>
     ${visualChartHtml}
     <div class="cd">
