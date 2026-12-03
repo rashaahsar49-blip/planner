@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m3xf9+x6IABj45uTqI7tE5lBxsl1IeZAeyuRH7gg+lc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AaQIjHZsP3crGhiLEsdgGwbiFJ4dY/gUWTQTSx5C1+s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -2196,6 +2196,7 @@ button.p.btn-plus{
 <div id="svgTip"></div>
 <script>
 const $=id=>document.getElementById(id),q=s=>document.querySelector(s);
+const _toFaDig=s=>String(s??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
 const DN=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 const PR_NAMES=['نماز صبح','نماز ظهر و عصر','نماز مغرب و عشا'];
 const CITIES=[['تهران',35.69,51.39],['مشهد',36.3,59.6],['اصفهان',32.65,51.67],['شیراز',29.59,52.58],['تبریز',38.08,46.29],['اهواز',31.32,48.67],['کرج',35.84,50.94],['قم',34.64,50.88],['رشت',37.28,49.58],['کرمانشاه',34.31,47.06],['یزد',31.89,54.36],['کرمان',30.28,57.08]];
@@ -3581,12 +3582,27 @@ document.addEventListener('click',e=>{
     c.inst.times.splice(idx,1);saveNtfCfg(c);renderNtfSettingsModal();
   }
 });
-if($('ntfMdl'))$('ntfMdl').onclick=e=>{if(e.target===$('ntfMdl'))$('ntfMdl').classList.remove('on')};
+const _closeNtfMdl=()=>{const m=$('ntfMdl');if(!m)return;m.classList.remove('on');m.style.removeProperty('display')};
+if($('ntfMdl')){$('ntfMdl').onclick=e=>{if(e.target===$('ntfMdl'))_closeNtfMdl()};$('ntfMdl').querySelectorAll('[data-cls="ntfMdl"]').forEach(x=>x.onclick=_closeNtfMdl)}
 window.openNtfModal=()=>{
   if(window._closeMoreMenu)window._closeMoreMenu();
-  const m=$('ntfMdl');
-  if(!m)return;
+  let m=document.getElementById('ntfMdl');
+  if(!m){
+    m=document.createElement('div');
+    m.className='mdl-bg';
+    m.id='ntfMdl';
+    m.setAttribute('role','dialog');
+    m.setAttribute('aria-modal','true');
+    m.innerHTML='<div class="cd mdl" style="max-width:540px;background:var(--sf)"><div class="row sb"><h2 style="margin:0">🔔 تنظیمات سفارشی نوتیفیکیشن‌ها</h2><button class="x" aria-label="بستن پنجره" data-cls="ntfMdl">✕</button></div><div id="ntfMdlBody"></div></div>';
+    document.body.appendChild(m);
+    m.onclick=e=>{if(e.target===m)m.classList.remove('on')};
+    m.querySelector('[data-cls="ntfMdl"]').onclick=()=>m.classList.remove('on');
+  }
   if(m.parentElement!==document.body)document.body.appendChild(m);
+  m.style.setProperty('display','grid','important');
+  m.style.setProperty('place-items','center','important');
+  m.style.setProperty('position','fixed','important');
+  m.style.setProperty('inset','0','important');
   m.style.setProperty('z-index','2147483050','important');
   if(typeof renderNtfSettingsModal==='function')renderNtfSettingsModal();
   m.classList.add('on');
