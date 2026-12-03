@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tbKolU4C6PDqsmAViozBFyndq/FcRzJmF2R9LUDBfB4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lAcIT5dc/VEqFw17wifCqX+5FGqobD2iYqPw8n8nzi0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -4403,9 +4403,26 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     </div>`;
   }
   // ==================== تب ۴: مقایسه ماهانه و فصلی (۳ ماهه) ====================
-    // ==================== تب ۴: تحلیل ۶ ماهه و سالانه + پیش‌بینی آینده ====================
+  function viewMonthlySeasonal(){
+    const m0=getMonthFullStats(hs.y,hs.m);
+    const pm1=pvM(hs.y,hs.m,1),m1=getMonthFullStats(pm1.y,pm1.m);
+    return `<div class="cd"><div class="row sb" style="margin:0"><button data-a="hm" data-v="-1">› ماه قبل</button><h2 style="margin:0;font-size:1.0625rem">تحلیل ماهانه — ${PM[hs.m-1]} ${fy(hs.y)}</h2><button data-a="hm" data-v="1">ماه بعد ‹</button></div></div>
+    <div class="cmp-grid">
+      <div class="cmp-card"><small>عادت‌های ${PM[hs.m-1]}</small><b>${fa(m0.hPct)}٪</b> ${deltaBadge(m0.hPct,m1.hPct)}</div>
+      <div class="cmp-card"><small>نرخ انجام کارهای ماه</small><b>${fa(m0.tPct)}٪</b> ${deltaBadge(m0.tPct,m1.tPct)}</div>
+      <div class="cmp-card"><small>مجموع مطالعه ماه</small><b>${fa(m0.sHr)} ساعت</b> ${deltaBadge(m0.sHr,m1.sHr,'h')}</div>
+      <div class="cmp-card"><small>نرخ پس‌انداز ماه</small><b style="color:${m0.sr>=20?'var(--ok)':'var(--wn)'}">${fa(m0.sr)}٪</b> ${deltaBadge(m0.sr,m1.sr)}</div>
+    </div>
+    <div class="rx-box" style="margin:0;border-color:var(--ok)">
+      <h3>📅 پیشنهاد پایان ماه (${PM[hs.m-1]})</h3>
+      <p>${m0.hPct<50?'نرخ انجام عادت‌ها در این ماه زیر ۵۰٪ بوده است؛ احتمالاً تعداد عادت‌ها زیاد یا سخت است.':`در این ماه ${fa(m0.hDone)} تیک عادت و ${fa(m0.sHr)} ساعت مطالعه ثبت کرده‌اید.`}</p>
+      <span class="rx-act">اقدام اولِ ماه بعد: ضعیف‌ترین عادت این ماه را به نصف کاهش دهید (مثلاً از ۳۰ دقیقه به ۱۰ دقیقه) تا زنجیره استمرار شکل بگیرد.</span>
+    </div>`;
+  }
+  // ==================== تب ۵: تحلیل ۶ ماهه و سالانه + پیش‌بینی آینده ====================
   function viewSixMonthYearly(){
     const months12=Array.from({length:12},(_,i)=>getMonthFullStats(hs.y,i+1));
+    const m6=Array.from({length:6},(_,i)=>{const p=pvM(hs.y,hs.m,5-i);return getMonthFullStats(p.y,p.m)});
     const yrStudy=+(sm_(months12.map(x=>x.sHr))).toFixed(1);
     const yrTasks=sm_(months12.map(x=>x.tDone));
     const yrInc=sm_(months12.map(x=>x.I)),yrExp=sm_(months12.map(x=>x.E)),yrNet=yrInc-yrExp;
@@ -4452,13 +4469,13 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       </div>
     </div>`;
   }
-  // جایگزینی تابع vAi اصلی (بدون تحلیل سه‌ماهه/فصلی)
+  // جایگزینی تابع vAi اصلی با موتور ۵سطحی جدید
   window.vAi=function(){
-    if(aiMode==='month')aiMode='hidden';
     const modes=[
       ['hidden','🧠 الگوهای پنهان (کشف روابط)'],
       ['day','🌙 پایان روز (امروز)'],
       ['week','📊 هفتگی و رادار توازن'],
+      ['month','📅 تحلیل ماهانه'],
       ['year','🔭 ۶ ماهه و سالانه (کلان‌نگر)']
     ];
     const nav=`<div class="ai-nav">${modes.map(m=>`<button class="${aiMode===m[0]?'p':''}" data-a="aiMode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>`;
@@ -4466,6 +4483,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       hidden:viewHiddenPatterns,
       day:viewDailyEnd,
       week:viewWeeklyComp,
+      month:viewMonthlySeasonal,
       year:viewSixMonthYearly
     }[aiMode]();
     return nav+body;
@@ -10728,7 +10746,8 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     const nested=[];
     if(keep)selectors.forEach(sel=>document.querySelectorAll(sel).forEach((el,i)=>nested.push({sel,i,x:el.scrollLeft,y:el.scrollTop})));
     prevRenderV46();
-    const todayStr=pfull(new Date());
+    const nowDt=new Date();
+    const todayStr=`${pdy(nowDt)} ، ${DN[(nowDt.getDay()+1)%7]}`;
     const hdrEl=q('header');
     if(hdrEl){
       let tp=hdrEl.querySelector('.today-pill');
@@ -10739,7 +10758,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         if(wkEl)hdrEl.insertBefore(tp,wkEl);
         else hdrEl.appendChild(tp);
       }
-      tp.innerHTML=`<i></i><span>امروز: ${esc(todayStr)}</span>`;
+      tp.innerHTML=`<i></i><span>${esc(todayStr)}</span>`;
     }
     render5DomainNav();
     injectSubNavIfNeeded();
