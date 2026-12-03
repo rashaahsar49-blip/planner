@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wp26-planner-v91';
+const CACHE_NAME = 'wp26-planner-v92';
 const APP_SHELL = [
   './',
   './index.html'
