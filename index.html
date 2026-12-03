@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f9SCVHWCablyNcCxQK10m/ik8fbBH0r8TRv15CmQpG8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9I2b46t6vh12hwlZjEqzE25IlMelZD1YXjUtVhnQfpI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -480,6 +480,14 @@ body[data-sec="lrn"] #pv,body[data-sec="lrn"] #wl,body[data-sec="lrn"] #nx,body[
 .rp-drill-row:hover{background:var(--ac2)}
 .rp-sub-row td{background:color-mix(in srgb,var(--sf2) 70%,transparent);font-size:0.7812rem}
 .rp-tx-box{background:var(--sf2);border:1px solid var(--bd2);border-radius:14px;padding:12px;margin-top:10px}
+.rp-viz-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:680px){.rp-viz-grid{grid-template-columns:1fr}}
+.ntf-row-card{background:var(--sf2);border:1px solid var(--bd2);border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.ntf-row-card h3{margin:0 0 6px;font-size:0.8438rem;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ntf-ch-grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.75rem}
+.ntf-ch-grp label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600}
+.ntf-t-pill{display:inline-flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--bd2);border-radius:8px;padding:2px 7px;font-size:0.75rem;font-weight:700;direction:ltr}
+.ntf-t-pill button{padding:0 4px!important;min-height:auto!important;background:transparent!important;color:var(--er)!important;font-size:0.7188rem!important}
 .cat-mgr-panel[hidden]{display:none!important}
 .cat-mgr-panel .mu{font-size:.72rem;line-height:1.7}
 @media(max-width:640px){
@@ -2014,6 +2022,12 @@ button.p.btn-plus{
     </div>
   </div>
 </div>
+<div class="mdl-bg" id="ntfMdl" role="dialog" aria-modal="true">
+  <div class="cd mdl" style="max-width:540px;background:var(--sf)">
+    <div class="row sb"><h2 style="margin:0">🔔 تنظیمات سفارشی نوتیفیکیشن‌ها</h2><button class="x" aria-label="بستن پنجره" data-cls="ntfMdl">✕</button></div>
+    <div id="ntfMdlBody"></div>
+  </div>
+</div>
 <div class="mdl-bg" id="txEditMdl" role="dialog" aria-modal="true">
   <div class="cd mdl" style="background:var(--sf)">
     <div class="row sb"><h2 style="margin:0">✎ ویرایش تراکنش</h2><button class="x" aria-label="بستن پنجره" data-cls="txEditMdl">✕</button></div>
@@ -2222,10 +2236,38 @@ function toggleNoise(){
   if(noiseNode){try{noiseNode.stop();noiseCtx.close()}catch(e){}noiseNode=null;noiseCtx=null;render();return}
   try{const C=window.AudioContext||window.webkitAudioContext;noiseCtx=new C();const buf=noiseCtx.createBuffer(1,noiseCtx.sampleRate*3,noiseCtx.sampleRate),out=buf.getChannelData(0);let last=0;for(let i=0;i<buf.length;i++){const w=Math.random()*2-1;out[i]=(last+.02*w)/1.02;last=out[i];out[i]*=.18}noiseNode=noiseCtx.createBufferSource();noiseNode.buffer=buf;noiseNode.loop=true;const flt=noiseCtx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=420;noiseNode.connect(flt);flt.connect(noiseCtx.destination);noiseNode.start();render()}catch(e){}
 }
+function getNtfCfg(){
+  const def={
+    master:localStorage.getItem('wp26_ntf_on')!=='0',
+    inst:{app:true,tg:true,times:['14:00','21:00']},
+    event:{app:true,tg:true,preTime:'21:00',dayTime:'09:00'},
+    sched:{app:true,tg:true,leadMin:5},
+    prayer:{app:true,tg:true,leadMin:0},
+    pomo:{app:true,tg:true}
+  };
+  let stored=S.ntfCfg;
+  if(!stored){
+    try{stored=JSON.parse(localStorage.getItem('wp26_ntf_cfg')||'null')}catch(e){}
+  }
+  if(!stored||typeof stored!=='object')return def;
+  return {
+    master:stored.master!==false,
+    inst:{...def.inst,...(stored.inst||{}),times:Array.isArray(stored.inst?.times)&&stored.inst.times.length?stored.inst.times:def.inst.times},
+    event:{...def.event,...(stored.event||{})},
+    sched:{...def.sched,...(stored.sched||{})},
+    prayer:{...def.prayer,...(stored.prayer||{})},
+    pomo:{...def.pomo,...(stored.pomo||{})}
+  };
+}
+function saveNtfCfg(cfg){
+  S.ntfCfg=cfg;
+  localStorage.setItem('wp26_ntf_on',cfg.master?'1':'0');
+  try{localStorage.setItem('wp26_ntf_cfg',JSON.stringify(cfg))}catch(e){}
+  save();
+  syncNtfBadge();
+}
 function isNotifEnabled(){
-  const v=localStorage.getItem('wp26_ntf_on');
-  if(v==='0')return false;
-  return true;
+  return !!getNtfCfg().master;
 }
 function showRichNotif(title,body,kind='info'){
   const wrap=$('richNotifWrap');if(!wrap)return;
@@ -2255,9 +2297,13 @@ function showRichNotif(title,body,kind='info'){
   while(wrap.children.length>5)wrap.firstElementChild.remove();
 }
 function sendNotif(t,b,kind='info',force=false){
-  if(!force&&!isNotifEnabled())return;
-  showRichNotif(t,b,kind);
-  try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}
+  const cfg=getNtfCfg();
+  if(!force&&!cfg.master)return;
+  const rule=cfg[kind]||{app:true,tg:true};
+  if(force||rule.app!==false){
+    showRichNotif(t,b,kind);
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}
+  }
 }
 function numWords(n){n=Math.floor(Math.abs(Number(n)||0));if(!n)return '';const b=Math.floor(n/1e9),m=Math.floor((n%1e9)/1e6),k=Math.floor((n%1e6)/1e3),r=n%1e3,p=[];if(b)p.push(fa(b)+' میلیارد');if(m)p.push(fa(m)+' میلیون');if(k)p.push(fa(k)+' هزار');if(r)p.push(fa(r));return 'معادل: '+p.join(' و ')+' تومان'}
 function toEnDigits(s){return String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
@@ -2494,7 +2540,7 @@ function _isPlainObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
 function validatePlannerData(obj){
   if(!_isPlainObj(obj))throw new Error('ساختار فایل پشتیبان نامعتبر است.');
   const raw=sanitizeParsedData(obj);
-  const ALLOW_TOP=new Set(['_updatedAt','b','cds','city','dayTpls','h','lrn','mkt','mktCfg','rules','th','wls']);
+  const ALLOW_TOP=new Set(['_updatedAt','b','cds','city','dayTpls','h','lrn','mkt','mktCfg','ntfCfg','rules','th','wls']);
   const clean={};
   Object.keys(raw).forEach(k=>{
     if(ALLOW_TOP.has(k)||/^\d{4}-\d{2}-\d{2}$/.test(k))clean[k]=raw[k];
@@ -2502,6 +2548,27 @@ function validatePlannerData(obj){
   if(clean._updatedAt!==undefined)clean._updatedAt=_sNum(clean._updatedAt,0,1e16,0);
   if(clean.city!==undefined)clean.city=Math.round(_sNum(clean.city,0,50,0));
   if(clean.th!==undefined)clean.th=(clean.th==='dark'?'dark':'light');
+  if(clean.ntfCfg!==undefined){
+    if(!_isPlainObj(clean.ntfCfg))delete clean.ntfCfg;
+    else{
+      const nc=clean.ntfCfg,snc={master:nc.master===false?false:true};
+      const cleanRule=(r,def)=>{
+        if(!_isPlainObj(r))return def;
+        const out={app:r.app!==false,tg:r.tg!==false};
+        if(Array.isArray(r.times))out.times=r.times.slice(0,8).map(x=>_sStr(x,10)).filter(x=>/^\d{2}:\d{2}$/.test(x));
+        if(r.leadMin!==undefined)out.leadMin=Math.round(_sNum(r.leadMin,0,180,5));
+        if(r.preTime!==undefined)out.preTime=_sStr(r.preTime,10);
+        if(r.dayTime!==undefined)out.dayTime=_sStr(r.dayTime,10);
+        return out;
+      };
+      snc.inst=cleanRule(nc.inst,{app:true,tg:true,times:['14:00','21:00']});
+      snc.event=cleanRule(nc.event,{app:true,tg:true,preTime:'21:00',dayTime:'09:00'});
+      snc.sched=cleanRule(nc.sched,{app:true,tg:true,leadMin:5});
+      snc.prayer=cleanRule(nc.prayer,{app:true,tg:true,leadMin:0});
+      snc.pomo=cleanRule(nc.pomo,{app:true,tg:true});
+      clean.ntfCfg=snc;
+    }
+  }
   if(clean.mktCfg!==undefined){
     if(!_isPlainObj(clean.mktCfg))throw new Error('تنظیمات بازار نامعتبر است.');
     const rawProv=_sStr(clean.mktCfg.prov,30);
@@ -3000,8 +3067,10 @@ function getIranHourMin(now){
   return {h:now.getHours(),m:now.getMinutes()};
 }
 function checkDueReminders(now,forceCheck=false){
-  if(!isNotifEnabled())return false;
+  const cfg=getNtfCfg();
+  if(!cfg.master)return false;
   const {h,m}=getIranHourMin(now);
+  const hhmm=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
   const todayIso=now.toISOString().slice(0,10);
   const tmrDate=new Date(now.getTime()+864e5);
   const tmrIso=tmrDate.toISOString().slice(0,10);
@@ -3009,82 +3078,123 @@ function checkDueReminders(now,forceCheck=false){
   const sentMap=JSON.parse(localStorage.getItem('wp26_due_sent')||'{}');
   let dirty=false;
 
-  // ۱. رویدادهای روزشمار: شب قبل ساعت ۲۱:۰۰ (۹ شب) + روز جاری ساعت ۰۹:۰۰ (۹ صبح)
+  // ۱. رویدادهای روزشمار (زمان‌های سفارشی شب قبل و روز رویداد)
   const cds=(S.cds||[]);
-  const isEvNight=(h===21&&m===0);
-  const isEvMorning=(h===9&&m===0);
-  if(isEvNight||isEvMorning||forceCheck){
-    cds.forEach((ev,idx)=>{
-      if(!ev||!ev.t)return;
-      if(ev.dt===tmrIso&&(isEvNight||forceCheck)){
-        const k=`ev_pre21_${tmrIso}_${idx}_${ev.t.slice(0,20)}`;
-        if(!sentMap[k]){
-          sentMap[k]=1;dirty=true;
+  const evRule=cfg.event||{app:true,tg:true,preTime:'21:00',dayTime:'09:00'};
+  if((evRule.app||evRule.tg)||forceCheck){
+    const isEvNight=(evRule.preTime&&hhmm===evRule.preTime);
+    const isEvMorning=(evRule.dayTime&&hhmm===evRule.dayTime);
+    if(isEvNight||isEvMorning||forceCheck){
+      cds.forEach((ev,idx)=>{
+        if(!ev||!ev.t)return;
+        if(ev.dt===tmrIso&&(isEvNight||forceCheck)){
+          const k=`ev_pre_${tmrIso}_${evRule.preTime||'man'}_${idx}_${ev.t.slice(0,20)}`;
+          if(!sentMap[k]){
+            sentMap[k]=1;dirty=true;
+            sendNotif(
+              `رویداد فردا: ${ev.t}`,
+              `🌙 یادآور روز قبل (${fa(evRule.preTime||'۲۱:۰۰')})
+📌 رویداد: ${ev.t}
+📅 زمان اجرا: فردا ${fa(tmrP.d)} ${PM[tmrP.m-1]} ${fy(tmrP.y)}`,
+              'event'
+            );
+          }
+        }
+        if(ev.dt===todayIso&&(isEvMorning||forceCheck)){
+          const k=`ev_day_${todayIso}_${evRule.dayTime||'man'}_${idx}_${ev.t.slice(0,20)}`;
+          if(!sentMap[k]){
+            sentMap[k]=1;dirty=true;
+            sendNotif(
+              `رویداد امروز: ${ev.t}`,
+              `☀️ یادآور روز رویداد (${fa(evRule.dayTime||'۰۹:۰۰')})
+📌 رویداد: ${ev.t}
+📅 امروز: ${fa(nowP.d)} ${PM[nowP.m-1]} ${fy(nowP.y)}`,
+              'event'
+            );
+          }
+        }
+      });
+    }
+  }
+
+  // ۲. اقساط پرداخت‌نشده (ساعت‌های سفارشی روز قبل از سررسید)
+  const instRule=cfg.inst||{app:true,tg:true,times:['14:00','21:00']};
+  if((instRule.app||instRule.tg)||forceCheck){
+    const matchedTime=(instRule.times||[]).find(t=>t===hhmm);
+    if(matchedTime||forceCheck){
+      const tmrK=tmrP.y+'-'+tmrP.m;
+      const instList=(S.b&&S.b.inst)||[];
+      const dueTmr=instList.filter(ins=>{
+        if(!ins||Number(ins.d)!==Number(tmrP.d))return false;
+        if(ins.paid&&ins.paid[tmrK])return false;
+        return true;
+      });
+      const slotTag=matchedTime||'man';
+      const slotLbl=matchedTime?`ساعت ${fa(matchedTime)} (روز قبل از سررسید)`:'یادآور سررسید قسط فردا';
+      dueTmr.forEach(ins=>{
+        const instKey=`inst_${tmrK}_${ins.d}_${slotTag}_${ins.id||ins.t}`;
+        if(!sentMap[instKey]){
+          sentMap[instKey]=1;dirty=true;
+          const am=(ins.amts&&ins.amts[tmrK]!=null)?ins.amts[tmrK]:(ins.a||0);
+          const pc=Object.keys(ins.paid||{}).length;
           sendNotif(
-            `رویداد فردا: ${ev.t}`,
-            `🌙 یادآور شب قبل (ساعت ۲۱:۰۰)\n📌 رویداد: ${ev.t}\n📅 زمان اجرا: فردا ${fa(tmrP.d)} ${PM[tmrP.m-1]} ${fy(tmrP.y)}`,
-            'event'
+            `قسط فردا: ${ins.t}`,
+            `⏰ ${slotLbl}
+💳 مبلغ قسط: ${fa(Math.round(am))} تومان
+🗓 سررسید: فردا ${fa(tmrP.d)} ${PM[tmrP.m-1]} (قسط ${fa(pc+1)} از ${fa(ins.tot||12)})`,
+            'inst'
+          );
+        }
+      });
+    }
+  }
+
+  // ۳. برنامه ساعتی ست‌شده (چند دقیقه قبل از راس ساعت طبق تنظیم کاربر)
+  const schRule=cfg.sched||{app:true,tg:true,leadMin:5};
+  if(schRule.app||schRule.tg){
+    const lead=Math.max(0,Math.min(120,Number(schRule.leadMin)||0));
+    const targetDt=new Date(now.getTime()+lead*60000);
+    const tIr=getIranHourMin(targetDt);
+    if(tIr.m===0){
+      const targetHr=tIr.h;
+      const tdIdx=(targetDt.getDay()+1)%7;
+      const dayObj=(W()&&W().days&&W().days[tdIdx])||null;
+      const cb=dayObj&&dayObj.b&&dayObj.b[targetHr];
+      if(cb&&cb.t&&cb.t.trim()){
+        const sKey=`sch_${targetDt.toISOString().slice(0,10)}_${targetHr}_${lead}_${cb.t.trim().slice(0,20)}`;
+        if(!sentMap[sKey]){
+          sentMap[sKey]=1;dirty=true;
+          const titleTxt=lead>0?`${fa(lead)} دقیقه تا شروع ساعت ${fa(targetHr)}:۰۰`:`زمان شروع برنامه ساعت ${fa(targetHr)}:۰۰`;
+          sendNotif(
+            titleTxt,
+            `⏳ برنامه: «${cb.t.trim()}»
+🏷 دسته‌بندی: ${CT[cb.c]||'برنامه'}
+🕒 شروع راس: ${fa(targetHr)}:۰۰`,
+            'sched'
           );
         }
       }
-      if(ev.dt===todayIso&&(isEvMorning||forceCheck)){
-        const k=`ev_day09_${todayIso}_${idx}_${ev.t.slice(0,20)}`;
-        if(!sentMap[k]){
-          sentMap[k]=1;dirty=true;
-          sendNotif(
-            `رویداد امروز: ${ev.t}`,
-            `☀️ یادآور صبح روز رویداد (ساعت ۰۹:۰۰)\n📌 رویداد: ${ev.t}\n📅 امروز: ${fa(nowP.d)} ${PM[nowP.m-1]} ${fy(nowP.y)}`,
-            'event'
-          );
-        }
-      }
-    });
+    }
   }
 
-  // ۲. اقساط پرداخت‌نشده: روز قبلش ساعت ۱۴:۰۰ (۲ ظهر) و ساعت ۲۱:۰۰ (۹ شب)
-  const isInst14=(h===14&&m===0);
-  const isInst21=(h===21&&m===0);
-  if(isInst14||isInst21||forceCheck){
-    const tmrK=tmrP.y+'-'+tmrP.m;
-    const instList=(S.b&&S.b.inst)||[];
-    const dueTmr=instList.filter(ins=>{
-      if(!ins||Number(ins.d)!==Number(tmrP.d))return false;
-      if(ins.paid&&ins.paid[tmrK])return false;
-      return true;
-    });
-    const slotTag=isInst14?'14':isInst21?'21':'man';
-    const slotLbl=isInst14?'ساعت ۱۴:۰۰ (بعدازظهر روز قبل)':isInst21?'ساعت ۲۱:۰۰ (شب قبل سررسید)':'یادآور سررسید قسط فردا';
-    dueTmr.forEach(ins=>{
-      const instKey=`inst_${tmrK}_${ins.d}_${slotTag}_${ins.id||ins.t}`;
-      if(!sentMap[instKey]){
-        sentMap[instKey]=1;dirty=true;
-        const am=(ins.amts&&ins.amts[tmrK]!=null)?ins.amts[tmrK]:(ins.a||0);
-        const pc=Object.keys(ins.paid||{}).length;
-        sendNotif(
-          `قسط فردا: ${ins.t}`,
-          `⏰ ${slotLbl}\n💳 مبلغ قسط: ${fa(Math.round(am))} تومان\n🗓 سررسید: فردا ${fa(tmrP.d)} ${PM[tmrP.m-1]} (قسط ${fa(pc+1)} از ${fa(ins.tot||12)})`,
-          'inst'
-        );
-      }
-    });
-  }
-
-  // ۳. برنامه ساعتی ست‌شده: ۵ دقیقه قبل از راس ساعت (مثلاً ۱۸:۵۵ برای ساعت ۱۹:۰۰)
-  if(m===55){
-    const targetHr=(h+1)%24;
-    const tdIdx=(now.getDay()+1)%7;
-    const dayObj=(W()&&W().days&&W().days[tdIdx])||null;
-    const cb=dayObj&&dayObj.b&&dayObj.b[targetHr];
-    if(cb&&cb.t&&cb.t.trim()){
-      const sKey=`sch5_${todayIso}_${targetHr}_${cb.t.trim().slice(0,20)}`;
-      if(!sentMap[sKey]){
-        sentMap[sKey]=1;dirty=true;
-        sendNotif(
-          `۵ دقیقه تا شروع ساعت ${fa(targetHr)}:۰۰`,
-          `⏳ برنامه: «${cb.t.trim()}»\n🏷 دسته‌بندی: ${CT[cb.c]||'برنامه'}\n🕒 شروع راس: ${fa(targetHr)}:۰۰`,
-          'sched'
-        );
-      }
+  // ۴. اوقات شرعی (اذان صبح، ظهر و مغرب به همراه امکان تنظیم چند دقیقه زودتر)
+  const prRule=cfg.prayer||{app:true,tg:true,leadMin:0};
+  if(prRule.app||prRule.tg){
+    const leadP=Math.max(0,Math.min(60,Number(prRule.leadMin)||0));
+    const pDt=new Date(now.getTime()+leadP*60000);
+    const pIr=getIranHourMin(pDt);
+    const hmTarget=fa(String(pIr.h).padStart(2,'0'))+':'+fa(String(pIr.m).padStart(2,'0'));
+    const pt=getPrayTimes(pDt,S.city||0);
+    const pfx=leadP>0?`${fa(leadP)} دقیقه تا `:'وقت ';
+    if(hmTarget===pt.sobh){
+      const pk=`pr_sobh_${todayIso}_${leadP}`;
+      if(!sentMap[pk]){sentMap[pk]=1;dirty=true;sendNotif(`${pfx}اذان صبح به افق ${pt.name}`,'صبح بخیر! روزت را با آرامش نماز صبح و یک شروع پرانرژی آغاز کن.','prayer')}
+    }else if(hmTarget===pt.zohr){
+      const pk=`pr_zohr_${todayIso}_${leadP}`;
+      if(!sentMap[pk]){sentMap[pk]=1;dirty=true;sendNotif(`${pfx}اذان ظهر به افق ${pt.name}`,'فرصت کوتاهی برای تجدید آرامش ذهن و اقامه نماز ظهر و عصر.','prayer')}
+    }else if(hmTarget===pt.maghreb){
+      const pk=`pr_magh_${todayIso}_${leadP}`;
+      if(!sentMap[pk]){sentMap[pk]=1;dirty=true;sendNotif(`${pfx}اذان مغرب به افق ${pt.name}`,'خسته نباشی! وقت اقامه نماز مغرب و عشا و مرور آرام عملکرد امروز است.','prayer')}
     }
   }
 
@@ -3101,6 +3211,7 @@ function checkDueReminders(now,forceCheck=false){
 window.runDueCheckNow=function(forceInstallmentNow=false){
   const now=new Date(),tmr=new Date(now.getTime()+864e5),tmrP=pp(tmr),tmrK=tmrP.y+'-'+tmrP.m;
   const todayIso=now.toISOString().slice(0,10),tmrIso=tmr.toISOString().slice(0,10);
+  const cfg=getNtfCfg();
   const sentMap=JSON.parse(localStorage.getItem('wp26_due_sent')||'{}');
   if(forceInstallmentNow){
     ((S.b&&S.b.inst)||[]).filter(ins=>ins&&Number(ins.d)===Number(tmrP.d)&&!(ins.paid&&ins.paid[tmrK])).forEach(ins=>{
@@ -3109,8 +3220,8 @@ window.runDueCheckNow=function(forceInstallmentNow=false){
   }
   (S.cds||[]).forEach((ev,idx)=>{
     if(!ev)return;
-    delete sentMap[`ev_pre21_${tmrIso}_${idx}_${(ev.t||'').slice(0,20)}`];
-    delete sentMap[`ev_day09_${todayIso}_${idx}_${(ev.t||'').slice(0,20)}`];
+    delete sentMap[`ev_pre_${tmrIso}_${cfg.event?.preTime||'man'}_${idx}_${(ev.t||'').slice(0,20)}`];
+    delete sentMap[`ev_day_${todayIso}_${cfg.event?.dayTime||'man'}_${idx}_${(ev.t||'').slice(0,20)}`];
   });
   try{localStorage.setItem('wp26_due_sent',JSON.stringify(sentMap))}catch(e){}
   const fired=checkDueReminders(now,true);
@@ -3120,13 +3231,7 @@ window.runDueCheckNow=function(forceInstallmentNow=false){
 };
 setInterval(()=>{
   upClock();const now=new Date();
-  if(now.getSeconds()===0){
-    checkDueReminders(now,false);
-    const hmNow=fa(String(now.getHours()).padStart(2,'0'))+':'+fa(String(now.getMinutes()).padStart(2,'0')),pt=getPrayTimes(now,S.city||0);
-    if(hmNow===pt.sobh)sendNotif(`وقت اذان صبح به افق ${pt.name}`,'صبح بخیر! روزت را با آرامش نماز صبح و یک شروع پرانرژی آغاز کن.','prayer');
-    else if(hmNow===pt.zohr)sendNotif(`وقت اذان ظهر به افق ${pt.name}`,'فرصت کوتاهی برای تجدید آرامش ذهن و اقامه نماز ظهر و عصر.','prayer');
-    else if(hmNow===pt.maghreb)sendNotif(`وقت اذان مغرب به افق ${pt.name}`,'خسته نباشی! وقت اقامه نماز مغرب و عشا و مرور آرام عملکرد امروز است.','prayer');
-  }
+  if(now.getSeconds()===0)checkDueReminders(now,false);
 },1000);
 function render(){head();const fn={ov:vOv,day:vDay,tm:vTm,st:vSt,ai:vAi,hb:vHb,bg:vBg2}[tab]||vOv;$('main').innerHTML=fn();if(tab=='tm')upTm();if(tab=='ov')upClock()}
 function openMktCfg(){
@@ -3236,22 +3341,114 @@ function syncNtfBadge(){
   const bd=$('mmNtfBdg');
   if(bd){bd.textContent=on?'فعال ✓':'خاموش';bd.className='mm-badge'+(on?' ok':'')}
 }
-$('ntfBtn').onclick=async()=>{
-  if(isNotifEnabled()){
-    localStorage.setItem('wp26_ntf_on','0');
-    syncNtfBadge();
-    if(window.showToast)showToast('اعلان‌ها و یادآورهای هوشمند خاموش شد 🔕');
-    return;
-  }
-  localStorage.setItem('wp26_ntf_on','1');
-  try{
-    if('Notification' in window&&Notification.permission==='default'){
-      await Notification.requestPermission();
+function renderNtfSettingsModal(){
+  const body=$('ntfMdlBody');if(!body)return;
+  const cfg=getNtfCfg();
+  const tgConnected=!!(localStorage.getItem('wp26_tg_tok')&&localStorage.getItem('wp26_tg_cid'));
+  const chBoxes=(k,r)=>`<div class="ntf-ch-grp">
+    <label><input type="checkbox" data-ntf-ch="${k}.app" ${r.app?'checked':''}> 📱 در اپ</label>
+    <label><input type="checkbox" data-ntf-ch="${k}.tg" ${r.tg?'checked':''}> ✈️ تلگرام</label>
+  </div>`;
+  const instTimesHtml=(cfg.inst.times||[]).map((t,idx)=>`<span class="ntf-t-pill">${fa(t)} <button type="button" data-a="ntfDelInstTime" data-i="${idx}" title="حذف ساعت">✕</button></span>`).join('');
+  body.innerHTML=`
+    <div class="row sb" style="background:var(--sf2);padding:10px 12px;border-radius:14px;border:1px solid var(--bd2);margin-bottom:10px">
+      <div>
+        <b style="font-size:0.875rem">وضعیت کلی سیستم اعلان‌ها</b>
+        <div class="mu" style="font-size:0.7188rem">${tgConnected?'ربات تلگرام متصل است ✓':'ربات تلگرام متصل نیست (از منوی تلگرام متصل کنید)'}</div>
+      </div>
+      <button type="button" id="ntfMasterTog" class="${cfg.master?'p':''}" style="min-width:95px">${cfg.master?'🔔 فعال است':'🔕 خاموش است'}</button>
+    </div>
+    <div style="opacity:${cfg.master?'1':'.55'};pointer-events:${cfg.master?'auto':'none'}">
+      <div class="ntf-row-card">
+        <h3><span>💳 یادآور اقساط پرداخت‌نشده</span>${chBoxes('inst',cfg.inst)}</h3>
+        <div class="mu" style="margin-bottom:6px">ساعت‌های ارسال یادآور در <b>روز قبل از سررسید قسط</b>:</div>
+        <div class="row fw" style="margin:0">
+          <div class="row fw f1" style="margin:0;gap:5px">${instTimesHtml||'<span class="mu">ساعتی تنظیم نشده</span>'}</div>
+          <input type="time" id="ntfNewInstTime" value="18:00" style="width:105px;padding:4px 7px;direction:ltr">
+          <button type="button" data-a="ntfAddInstTime">+ افزودن ساعت</button>
+        </div>
+      </div>
+      <div class="ntf-row-card">
+        <h3><span>🎯 یادآور رویدادهای روزشمار</span>${chBoxes('event',cfg.event)}</h3>
+        <div class="row fw" style="margin:0">
+          <label class="mu" style="display:inline-flex;align-items:center;gap:5px">شب قبل رویداد: <input type="time" id="ntfEvPre" value="${esc(cfg.event.preTime||'21:00')}" style="width:105px;padding:4px 7px;direction:ltr"></label>
+          <label class="mu" style="display:inline-flex;align-items:center;gap:5px">صبح روز رویداد: <input type="time" id="ntfEvDay" value="${esc(cfg.event.dayTime||'09:00')}" style="width:105px;padding:4px 7px;direction:ltr"></label>
+        </div>
+      </div>
+      <div class="ntf-row-card">
+        <h3><span>📅 یادآور برنامه ساعتی (تایم‌لاین)</span>${chBoxes('sched',cfg.sched)}</h3>
+        <div class="row" style="margin:0">
+          <span class="mu">زمان یادآور پیش از شروع برنامه:</span>
+          <select id="ntfSchedLead" style="width:155px;padding:4px 8px">
+            ${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${Number(cfg.sched.leadMin)===m?'selected':''}>${m===0?'در لحظه شروع':fa(m)+' دقیقه قبل'}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="ntf-row-card">
+        <h3><span>🕌 اوقات شرعی (اذان صبح، ظهر و مغرب)</span>${chBoxes('prayer',cfg.prayer)}</h3>
+        <div class="row" style="margin:0">
+          <span class="mu">زمان اطلاع‌رسانی:</span>
+          <select id="ntfPrayerLead" style="width:155px;padding:4px 8px">
+            ${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${Number(cfg.prayer.leadMin)===m?'selected':''}>${m===0?'دقیقاً وقت اذان':fa(m)+' دقیقه قبل از اذان'}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="ntf-row-card">
+        <h3><span>⏱️ پایان پارت‌های تمرکز و استراحت پومودورو</span>${chBoxes('pomo',cfg.pomo)}</h3>
+        <div class="mu" style="font-size:0.7188rem">اعلان خودکار هنگام اتمام تایمر تمرکز یا استراحت</div>
+      </div>
+    </div>
+    <div class="row fw" style="margin-top:10px;margin-bottom:0">
+      <button type="button" class="p f1" id="ntfSaveAllBtn">✓ ذخیره تنظیمات نوتیفیکیشن</button>
+      <button type="button" id="ntfTestNowBtn">🔔 ارسال تست (اپ + تلگرام)</button>
+    </div>
+  `;
+  $('ntfMasterTog').onclick=async()=>{
+    const c=getNtfCfg();c.master=!c.master;
+    if(c.master){
+      try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
     }
-  }catch(e){}
-  syncNtfBadge();
-  playBell();
-  sendNotif('اعلان‌های هوشمند پلنر فعال شد','از این لحظه یادآور اوقات شرعی، شروع برنامه‌های ساعتی و پایان پارت‌های تمرکز پومودورو به‌صورت خودکار و منظم به شما اطلاع داده می‌شود.','ok',true);
+    saveNtfCfg(c);renderNtfSettingsModal();
+  };
+  body.querySelectorAll('[data-ntf-ch]').forEach(chk=>{
+    chk.onchange=()=>{
+      const [k,ch]=chk.dataset.ntfCh.split('.');
+      const c=getNtfCfg();c[k][ch]=chk.checked;saveNtfCfg(c);
+    };
+  });
+  $('ntfSaveAllBtn').onclick=()=>{
+    const c=getNtfCfg();
+    if($('ntfEvPre'))c.event.preTime=$('ntfEvPre').value||'21:00';
+    if($('ntfEvDay'))c.event.dayTime=$('ntfEvDay').value||'09:00';
+    if($('ntfSchedLead'))c.sched.leadMin=+$('ntfSchedLead').value;
+    if($('ntfPrayerLead'))c.prayer.leadMin=+$('ntfPrayerLead').value;
+    saveNtfCfg(c);
+    $('ntfMdl').classList.remove('on');
+    if(window.showToast)showToast('تنظیمات سفارشی نوتیفیکیشن‌ها ذخیره شد ✓');
+  };
+  $('ntfTestNowBtn').onclick=()=>{
+    playBell();
+    sendNotif('تست نوتیفیکیشن سفارشی پلنر','این یک پیام آزمایشی است؛ ارسال هم‌زمان در محیط برنامه و ربات تلگرام با موفقیت انجام شد ✓','ok',true);
+  };
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='ntfAddInstTime'){
+    const val=($('ntfNewInstTime')?.value||'').trim();
+    if(!/^\d{2}:\d{2}$/.test(val))return;
+    const c=getNtfCfg();
+    if(!c.inst.times.includes(val)){c.inst.times.push(val);c.inst.times.sort()}
+    saveNtfCfg(c);renderNtfSettingsModal();
+  }else if(b.dataset.a==='ntfDelInstTime'){
+    const idx=+b.dataset.i,c=getNtfCfg();
+    c.inst.times.splice(idx,1);saveNtfCfg(c);renderNtfSettingsModal();
+  }
+});
+if($('ntfMdl'))$('ntfMdl').onclick=e=>{if(e.target===$('ntfMdl'))$('ntfMdl').classList.remove('on')};
+$('ntfBtn').onclick=()=>{
+  if(window._closeMoreMenu)window._closeMoreMenu();
+  renderNtfSettingsModal();
+  $('ntfMdl').classList.add('on');
 };
 syncNtfBadge();
 const pwMdl=$('pwMdl'),lckScreen=$('lckScreen');
@@ -3515,9 +3712,13 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
   }
   const origNotif=window.sendNotif;
   window.sendNotif=function(title,body,kind='info',force=false){
-    if(!force&&!isNotifEnabled())return;
+    const cfg=getNtfCfg();
+    if(!force&&!cfg.master)return;
     if(origNotif)origNotif(title,body,kind,force);
-    window.sendTgText(formatTgRichCard(title,body,kind),true);
+    const rule=cfg[kind]||{app:true,tg:true};
+    if(force||rule.tg!==false){
+      window.sendTgText(formatTgRichCard(title,body,kind),true);
+    }
   };
   // ۱. ارسال گزارش کامل امروز به تلگرام
   $('tgSendRep').onclick=()=>{
@@ -7348,8 +7549,8 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
 (function(){
   let rpScope='month'; // 'month' | 'year'
   let rpKind='ex';     // 'ex' | 'in'
-  let rpDrillCat='';   // selected category/group id for transaction drill-down
-  let rpDrillType='';  // 'grp' | 'cat'
+  let rpDrillCat='';   // selected category/group/tag id for transaction drill-down
+  let rpDrillType='';  // 'grp' | 'cat' | 'tag'
 
   function fmtUnit(n){
     const abs=Math.abs(Number(n)||0);
@@ -7435,7 +7636,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       </g>`;
     });
 
-    // ساخت جدول تفکیکی کامل دسته‌ها و زیردسته‌ها
+    // ساخت داده‌های تفکیکی دسته‌ها، زیردسته‌ها و لایه هشتگ‌ها (#)
     const activeTxs=rpKind==='ex'?scopeEx:scopeInc;
     const prevTxs=rpKind==='ex'?prevM.ex:prevM.inc;
     const grandTotal=rpKind==='ex'?totE:totI;
@@ -7456,6 +7657,65 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       });
       return {id:g[0],l:g[1],col:g[2],sum:gSum,cnt:gTxs.length,prevSum:gPrevSum,subs};
     }).filter(x=>x.sum>0||x.prevSum>0).sort((a,b)=>b.sum-a.sum);
+
+    // استخراج لایه هشتگ‌ها (#) برای تراکنش‌های بازه جاری
+    const tagMap={},prevTagMap={};
+    activeTxs.forEach(t=>{
+      const tags=Array.from(new Set((t.n||'').match(/#[\w؀-ۿ]+/g)||[]));
+      tags.forEach(tg=>{
+        if(!tagMap[tg])tagMap[tg]={tag:tg,sum:0,cnt:0};
+        tagMap[tg].sum+=t.a;tagMap[tg].cnt++;
+      });
+    });
+    prevTxs.forEach(t=>{
+      const tags=Array.from(new Set((t.n||'').match(/#[\w؀-ۿ]+/g)||[]));
+      tags.forEach(tg=>{prevTagMap[tg]=(prevTagMap[tg]||0)+t.a});
+    });
+    const tagRowsData=Object.values(tagMap).sort((a,b)=>b.sum-a.sum);
+
+    // ساخت نمودار گرافیکی دونات + میله‌های مقایسه‌ای سهم دسته‌ها
+    let visualChartHtml='';
+    const positiveGrps=grpRowsData.filter(g=>g.sum>0);
+    if(positiveGrps.length&&grandTotal>0){
+      const R=54,C=2*Math.PI*R;let offset=0,slices='';
+      positiveGrps.forEach(g=>{
+        const pct=g.sum/grandTotal,dash=pct*C,pctTxt=Math.round(pct*1000)/10;
+        const tip=`📁 ${g.l}
+سهم: ${fa(pctTxt)}٪
+مبلغ: ${fMo(g.sum)} تومان`;
+        slices+=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${esc(g.col)}" stroke-width="20" stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" data-tip="${esc(tip)}" data-a="bRpDrill" data-tp="grp" data-id="${esc(g.id)}" style="cursor:pointer"/>`;
+        offset+=dash;
+      });
+      const maxG=positiveGrps[0].sum;
+      const barsHtml=positiveGrps.slice(0,7).map(g=>{
+        const pct=Math.round(1000*g.sum/grandTotal)/10;
+        const wPct=Math.max(3,Math.round(100*g.sum/maxG));
+        return `<div class="d-row" data-a="bRpDrill" data-tp="grp" data-id="${esc(g.id)}" style="margin-bottom:7px">
+          <div class="row sb" style="margin:0 0 3px;font-size:0.7812rem">
+            <span><b style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${esc(g.col)};margin-inline-end:6px"></b><b>${esc(g.l)}</b></span>
+            <span><b>${fMo(g.sum)} ت</b> <small class="mu">(${fa(pct)}٪)</small></span>
+          </div>
+          <div class="bar" style="height:8px"><i style="width:${wPct}%;background:${esc(g.col)}"></i></div>
+        </div>`;
+      }).join('');
+      visualChartHtml=`<div class="cd">
+        <div class="row sb fw" style="margin-bottom:10px">
+          <h2 style="margin:0">🍩 نمودار گرافیکی سهم ${rpKind==='ex'?'هزینه‌ها':'درآمدها'} (${rpScope==='month'?PM[m-1]:'سال '+fy(yr)})</h2>
+          <span class="mu">با کلیک روی هر بخش نمودار، ریز تراکنش‌ها باز می‌شود</span>
+        </div>
+        <div class="rp-viz-grid">
+          <div style="text-align:center">
+            <svg viewBox="0 0 140 140" width="185" height="185" style="margin:0 auto;display:block">
+              <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--ac2)" stroke-width="20"/>
+              ${slices}
+              <text x="70" y="66" text-anchor="middle" font-size="9.5" fill="var(--mu)">${rpKind==='ex'?'جمع هزینه':'جمع درآمد'}</text>
+              <text x="70" y="81" text-anchor="middle" font-size="11.5" font-weight="900" fill="var(--tx)">${hide?'••••':fmtUnit(grandTotal)}</text>
+            </svg>
+          </div>
+          <div>${barsHtml}</div>
+        </div>
+      </div>`;
+    }
 
     const fmtChg=(cur,prv)=>{
       if(rpScope!=='month')return '<span class="mu">—</span>';
@@ -7495,11 +7755,37 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       });
     });
 
-    // پنل نمایش ریز تراکنش‌های سرفصل انتخاب‌شده (Drill-down)
+    // لایه هشتگ‌ها (#) در جدول تفکیکی
+    if(tagRowsData.length){
+      detailRowsHtml+=`<tr><td colspan="6" style="text-align:right;font-weight:800;background:color-mix(in srgb,var(--ac) 10%,var(--sf2));color:var(--ac);padding:8px 10px">🏷️ لایه هشتگ‌ها (#) — کلیک برای مشاهده تراکنش‌های هر برچسب</td></tr>`;
+      tagRowsData.forEach(tgObj=>{
+        const tShare=grandTotal>0?Math.round(1000*tgObj.sum/grandTotal)/10:0;
+        const tAvg=tgObj.cnt>0?Math.round(tgObj.sum/tgObj.cnt):0;
+        const isSelTag=(rpDrillType==='tag'&&rpDrillCat===tgObj.tag);
+        detailRowsHtml+=`<tr class="rp-drill-row rp-sub-row" data-a="bRpDrill" data-tp="tag" data-id="${esc(tgObj.tag)}" style="${isSelTag?'background:var(--ac2)':''}">
+          <td style="text-align:right;padding-right:16px"><span class="tag-pill">${esc(tgObj.tag)}</span></td>
+          <td style="color:${rpKind==='ex'?'var(--er)':'var(--ok)'};font-weight:700">${fMo(tgObj.sum)}</td>
+          <td class="mu">${fa(tShare)}٪</td>
+          <td class="mu">${fa(tgObj.cnt)}</td>
+          <td class="mu">${fMo(tAvg)}</td>
+          <td>${fmtChg(tgObj.sum,prevTagMap[tgObj.tag]||0)}</td>
+        </tr>`;
+      });
+    }
+
+    // پنل نمایش ریز تراکنش‌های دسته، زیردسته یا هشتگ انتخاب‌شده (Drill-down)
     let drillHtml='';
     if(rpDrillCat){
-      const dTxs=activeTxs.filter(t=>rpDrillType==='grp'?gOf(t.c)===rpDrillCat:t.c===rpDrillCat).sort((a,b)=>(b._m||m)-(a._m||m)||b.d-a.d);
-      const dTitle=rpDrillType==='grp'?(GR.find(g=>g[0]===rpDrillCat)?.[1]||rpDrillCat):(window.getCatFullPath?getCatFullPath(rpDrillCat):catL(rpDrillCat));
+      const dTxs=activeTxs.filter(t=>{
+        if(rpDrillType==='grp')return gOf(t.c)===rpDrillCat;
+        if(rpDrillType==='tag')return ((t.n||'').match(/#[\w؀-ۿ]+/g)||[]).includes(rpDrillCat);
+        return t.c===rpDrillCat;
+      }).sort((a,b)=>(b._m||m)-(a._m||m)||b.d-a.d);
+      const dTitle=rpDrillType==='grp'
+        ?(GR.find(g=>g[0]===rpDrillCat)?.[1]||rpDrillCat)
+        :rpDrillType==='tag'
+          ?`هشتگ ${rpDrillCat}`
+          :(window.getCatFullPath?getCatFullPath(rpDrillCat):catL(rpDrillCat));
       drillHtml=`<div class="rp-tx-box">
         <div class="row sb" style="margin-bottom:8px">
           <b>🔍 ریز تراکنش‌های «${esc(dTitle)}» (${fa(dTxs.length)} تراکنش · جمع: ${fMo(sm_(dTxs.map(t=>t.a)))} تومان)</b>
@@ -7508,11 +7794,12 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         ${dTxs.length?dTxs.map(t=>{
           const accN=B.accs.find(a=>a.id===(t.acc||'acc_main'))?.n||'کارت اصلی';
           const dtStr=rpScope==='year'?`${fa(t.d)} ${PM[(t._m||m)-1]}`:`روز ${fa(t.d)} ${PM[m-1]}`;
+          const noteHtml=esc(t.n||'').replace(/#([\w؀-ۿ]+)/g,'<span class="tag-pill">#$1</span>');
           return `<div class="row sb" style="padding:5px 4px;border-bottom:1px solid var(--bd2);font-size:0.8rem">
-            <span><span class="bdg">${dtStr}</span> <span class="bdg">${esc(accN)}</span> <b>${esc(catL(t.c))}</b> ${t.n?'— '+esc(t.n):''}</span>
+            <span><span class="bdg">${dtStr}</span> <span class="bdg">${esc(accN)}</span> <b>${esc(catL(t.c))}</b> ${noteHtml?'— '+noteHtml:''}</span>
             <b style="color:${rpKind==='ex'?'var(--er)':'var(--ok)'}">${fMo(t.a)} ت</b>
           </div>`;
-        }).join(''):'<div class="mu">تراکنشی در این سرفصل یافت نشد.</div>'}
+        }).join(''):'<div class="mu">تراکنشی در این بخش یافت نشد.</div>'}
       </div>`;
     }
 
@@ -7552,13 +7839,14 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       <div class="td-kpi"><div class="k-top"><span>تراز خالص (${fa(sr)}٪ پس‌انداز)</span></div><div class="k-num" style="color:${totNet>=0?'var(--ok)':'var(--er)'}">${fMo(totNet)}<small>تومان</small></div></div>
       <div class="td-kpi"><div class="k-top"><span>میانگین خرج روزانه</span></div><div class="k-num" style="color:var(--wn)">${fMo(avgDailyExp)}<small>تومان / روز</small></div></div>
     </div>
+    ${visualChartHtml}
     <div class="cd">
       <div class="row sb fw" style="margin-bottom:6px">
-        <h2 style="margin:0">📊 جدول تفکیکی ${rpKind==='ex'?'هزینه‌ها':'درآمدها'} به تفکیک دسته و زیردسته (${scopeLabel})</h2>
+        <h2 style="margin:0">📊 جدول تفکیکی ${rpKind==='ex'?'هزینه‌ها':'درآمدها'} (دسته، زیردسته و هشتگ‌ها — ${scopeLabel})</h2>
         <span class="mu">برای مشاهده ریز تراکنش‌های هر ردیف، روی آن کلیک کنید</span>
       </div>
       ${detailRowsHtml
-        ? `<div class="wide"><table><tr><th style="text-align:right">دسته / زیردسته</th><th>مبلغ کل (ت)</th><th>سهم</th><th>تعداد</th><th>میانگین تراکنش</th><th>تغییر ماهانه</th></tr>${detailRowsHtml}</table></div>`
+        ? `<div class="wide"><table><tr><th style="text-align:right">دسته / زیردسته / هشتگ</th><th>مبلغ کل (ت)</th><th>سهم</th><th>تعداد</th><th>میانگین تراکنش</th><th>تغییر ماهانه</th></tr>${detailRowsHtml}</table></div>`
         : `<div class="mu" style="padding:12px 0">در این بازه هنوز تراکنشی از نوع ${rpKind==='ex'?'هزینه':'درآمد'} ثبت نشده است.</div>`
       }
       ${drillHtml}
