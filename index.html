@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lAcIT5dc/VEqFw17wifCqX+5FGqobD2iYqPw8n8nzi0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dx0u/RJ9SfhqdJpkDDHt3pKwyGKjKPxo2PFq1VGo4fU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -187,11 +187,28 @@ header, header .wk{position:relative;z-index:45!important}
   line-height:1.35;
 }
 .today-pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+.today-pill .tp-mob{display:none}
 @media(max-width:640px){
+  header{flex-wrap:wrap!important;row-gap:6px!important}
+  header .brand{flex:1 1 auto!important;min-width:0!important}
+  header .wk{max-width:none!important;flex:0 0 auto!important}
   .today-pill{
-    width:100%;justify-content:center;padding:5px 10px;
-    font-size:0.7188rem;border-radius:10px;margin:0 0 8px;
+    order:3;flex:1 1 100%!important;width:100%!important;
+    justify-content:center;padding:4px 10px!important;
+    font-size:0.72rem!important;border-radius:9px!important;
+    margin:0!important;background:var(--sf)!important;
+    border:1px solid var(--bd2)!important;
   }
+  .today-pill .tp-desk{display:none!important}
+  .today-pill .tp-mob{display:inline!important}
+  .cal-board-cd .row.sb{flex-direction:column;align-items:flex-start;gap:4px}
+  .cal-d{min-height:54px!important;padding:4px 2px 7px!important}
+  .cal-sub-dates{font-size:0.5625rem!important;gap:3px!important}
+  .ai-nav{flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+  .ai-nav::-webkit-scrollbar{display:none}
+  .ai-nav button{flex:0 0 auto!important;min-height:34px!important;padding:5px 10px!important;font-size:0.74rem!important}
+  .rx-box{padding:12px!important;border-radius:14px!important}
+  .rx-box h3{flex-wrap:wrap;gap:4px;font-size:0.84rem!important}
 }
 .more-wrap{position:relative;display:inline-block;z-index:46!important}
 .more-menu{
@@ -10747,18 +10764,18 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     if(keep)selectors.forEach(sel=>document.querySelectorAll(sel).forEach((el,i)=>nested.push({sel,i,x:el.scrollLeft,y:el.scrollTop})));
     prevRenderV46();
     const nowDt=new Date();
-    const todayStr=`${pdy(nowDt)} ، ${DN[(nowDt.getDay()+1)%7]}`;
+    const wDay=DN[(nowDt.getDay()+1)%7];
+    const deskDateStr=`${pdy(nowDt)} ، ${wDay}`;
+    const mobDateStr=`${wDay} · ${pd(nowDt)}`;
     const hdrEl=q('header');
     if(hdrEl){
       let tp=hdrEl.querySelector('.today-pill');
       if(!tp){
         tp=document.createElement('div');
         tp.className='today-pill';
-        const wkEl=hdrEl.querySelector('.wk');
-        if(wkEl)hdrEl.insertBefore(tp,wkEl);
-        else hdrEl.appendChild(tp);
+        hdrEl.appendChild(tp);
       }
-      tp.innerHTML=`<i></i><span>${esc(todayStr)}</span>`;
+      tp.innerHTML=`<i></i><span class="tp-desk">${esc(deskDateStr)}</span><span class="tp-mob">امروز: ${esc(mobDateStr)}</span>`;
     }
     render5DomainNav();
     injectSubNavIfNeeded();
