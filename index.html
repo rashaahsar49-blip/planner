@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0I9suonJGb/noReb+2VjSn1VZvNY+op4UdL+IgAEbE8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tbKolU4C6PDqsmAViozBFyndq/FcRzJmF2R9LUDBfB4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -178,6 +178,21 @@ button.p,nav button.on,.days button.on{
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 header, header .wk{position:relative;z-index:45!important}
+.today-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:11px;
+  background:color-mix(in srgb,var(--ac) 11%,var(--sf2));
+  border:1px solid color-mix(in srgb,var(--ac) 24%,var(--bd2));
+  color:var(--tx);font-size:0.75rem;font-weight:700;white-space:nowrap;
+  line-height:1.35;
+}
+.today-pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+@media(max-width:640px){
+  .today-pill{
+    width:100%;justify-content:center;padding:5px 10px;
+    font-size:0.7188rem;border-radius:10px;margin:0 0 8px;
+  }
+}
 .more-wrap{position:relative;display:inline-block;z-index:46!important}
 .more-menu{
   position:absolute;left:0;top:calc(100% + 8px);
@@ -4388,49 +4403,9 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     </div>`;
   }
   // ==================== تب ۴: مقایسه ماهانه و فصلی (۳ ماهه) ====================
-  function viewMonthlySeasonal(){
-    const m0=getMonthFullStats(hs.y,hs.m);
-    const pm1=pvM(hs.y,hs.m,1),m1=getMonthFullStats(pm1.y,pm1.m);
-    const pm2=pvM(hs.y,hs.m,2),m2=getMonthFullStats(pm2.y,pm2.m);
-    // میانگین فصلی (۳ ماه اخیر)
-    const qTask=Math.round((m0.tPct+m1.tPct+m2.tPct)/3);
-    const qHabit=Math.round((m0.hPct+m1.hPct+m2.hPct)/3);
-    const qStudy=+(m0.sHr+m1.sHr+m2.sHr).toFixed(1);
-    const qSave=Math.round((m0.sr+m1.sr+m2.sr)/3);
-    return `<div class="cd"><div class="row sb" style="margin:0"><button data-a="hm" data-v="-1">› ماه قبل</button><h2 style="margin:0;font-size:1.0625rem">تحلیل ماهانه و فصلی — ${PM[hs.m-1]} ${fy(hs.y)}</h2><button data-a="hm" data-v="1">ماه بعد ‹</button></div></div>
-    <div class="cmp-grid">
-      <div class="cmp-card"><small>عادت‌های ${PM[hs.m-1]}</small><b>${fa(m0.hPct)}٪</b> ${deltaBadge(m0.hPct,m1.hPct)}</div>
-      <div class="cmp-card"><small>نرخ انجام کارهای ماه</small><b>${fa(m0.tPct)}٪</b> ${deltaBadge(m0.tPct,m1.tPct)}</div>
-      <div class="cmp-card"><small>مجموع مطالعه ماه</small><b>${fa(m0.sHr)} ساعت</b> ${deltaBadge(m0.sHr,m1.sHr,'h')}</div>
-      <div class="cmp-card"><small>نرخ پس‌انداز ماه</small><b style="color:${m0.sr>=20?'var(--ok)':'var(--wn)'}">${fa(m0.sr)}٪</b> ${deltaBadge(m0.sr,m1.sr)}</div>
-    </div>
-    <div class="cd">
-      <h2>مقایسه ۳ ماه اخیر (عملکرد فصلی)</h2>
-      <div class="wide"><table>
-        <tr><th>شاخص کلیدی</th><th>${PM[pm2.m-1]}</th><th>${PM[pm1.m-1]}</th><th>${PM[hs.m-1]} (جاری)</th><th>میانگین فصل</th></tr>
-        <tr><td style="text-align:right;font-weight:600">انجام کارها</td><td>${fa(m2.tPct)}٪</td><td>${fa(m1.tPct)}٪</td><td><b>${fa(m0.tPct)}٪</b></td><td><span class="bdg">${fa(qTask)}٪</span></td></tr>
-        <tr><td style="text-align:right;font-weight:600">پیوستگی عادت‌ها</td><td>${fa(m2.hPct)}٪</td><td>${fa(m1.hPct)}٪</td><td><b>${fa(m0.hPct)}٪</b></td><td><span class="bdg">${fa(qHabit)}٪</span></td></tr>
-        <tr><td style="text-align:right;font-weight:600">ساعت مطالعه و تمرکز</td><td>${fa(m2.sHr)} ساعت</td><td>${fa(m1.sHr)} ساعت</td><td><b>${fa(m0.sHr)} ساعت</b></td><td><span class="bdg ok">${fa(qStudy)} ساعت (جمع فصل)</span></td></tr>
-        <tr><td style="text-align:right;font-weight:600">تراز خالص مالی (تومان)</td><td style="color:${m2.bal>=0?'var(--ok)':'var(--er)'}">${mo(m2.bal)}</td><td style="color:${m1.bal>=0?'var(--ok)':'var(--er)'}">${mo(m1.bal)}</td><td style="color:${m0.bal>=0?'var(--ok)':'var(--er)'}"><b>${mo(m0.bal)}</b></td><td><b>${fa(qSave)}٪ پس‌انداز</b></td></tr>
-      </table></div>
-    </div>
-    <div class="g2">
-      <div class="rx-box" style="margin:0;border-color:var(--ok)">
-        <h3>📅 پیشنهاد پایان ماه (${PM[hs.m-1]})</h3>
-        <p>${m0.hPct<50?'نرخ انجام عادت‌ها در این ماه زیر ۵۰٪ بوده است؛ احتمالاً تعداد عادت‌ها زیاد یا سخت است.':`در این ماه ${fa(m0.hDone)} تیک عادت و ${fa(m0.sHr)} ساعت مطالعه ثبت کرده‌اید.`}</p>
-        <span class="rx-act">اقدام اولِ ماه بعد: ضعیف‌ترین عادت این ماه را به نصف کاهش دهید (مثلاً از ۳۰ دقیقه به ۱۰ دقیقه) تا زنجیره استمرار شکل بگیرد.</span>
-      </div>
-      <div class="rx-box" style="margin:0;border-color:#6366f1">
-        <h3>🍂 استراتژی فصلی (۹۰ روزه)</h3>
-        <p>در ۳ ماه گذشته مجموعاً <b>${fa(qStudy)} ساعت</b> مطالعه/تمرکز ثبت کرده‌اید و میانگین نرخ پس‌انداز فصلی شما <b>${fa(qSave)}٪</b> بوده است.</p>
-        <span class="rx-act">اقدام فصلی: ۱ هدف از «اهداف سالانه» در نمای هفته را انتخاب کرده و به ۳ هدف ماهانه برای فصل بعد بشکنید.</span>
-      </div>
-    </div>`;
-  }
-  // ==================== تب ۵: تحلیل ۶ ماهه و سالانه + پیش‌بینی آینده ====================
+    // ==================== تب ۴: تحلیل ۶ ماهه و سالانه + پیش‌بینی آینده ====================
   function viewSixMonthYearly(){
     const months12=Array.from({length:12},(_,i)=>getMonthFullStats(hs.y,i+1));
-    const m6=Array.from({length:6},(_,i)=>{const p=pvM(hs.y,hs.m,5-i);return getMonthFullStats(p.y,p.m)});
     const yrStudy=+(sm_(months12.map(x=>x.sHr))).toFixed(1);
     const yrTasks=sm_(months12.map(x=>x.tDone));
     const yrInc=sm_(months12.map(x=>x.I)),yrExp=sm_(months12.map(x=>x.E)),yrNet=yrInc-yrExp;
@@ -4477,13 +4452,13 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       </div>
     </div>`;
   }
-  // جایگزینی تابع vAi اصلی با موتور ۵سطحی جدید
+  // جایگزینی تابع vAi اصلی (بدون تحلیل سه‌ماهه/فصلی)
   window.vAi=function(){
+    if(aiMode==='month')aiMode='hidden';
     const modes=[
       ['hidden','🧠 الگوهای پنهان (کشف روابط)'],
       ['day','🌙 پایان روز (امروز)'],
       ['week','📊 هفتگی و رادار توازن'],
-      ['month','📅 ماهانه و فصلی (۳ ماهه)'],
       ['year','🔭 ۶ ماهه و سالانه (کلان‌نگر)']
     ];
     const nav=`<div class="ai-nav">${modes.map(m=>`<button class="${aiMode===m[0]?'p':''}" data-a="aiMode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>`;
@@ -4491,7 +4466,6 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       hidden:viewHiddenPatterns,
       day:viewDailyEnd,
       week:viewWeeklyComp,
-      month:viewMonthlySeasonal,
       year:viewSixMonthYearly
     }[aiMode]();
     return nav+body;
@@ -10754,6 +10728,19 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
     const nested=[];
     if(keep)selectors.forEach(sel=>document.querySelectorAll(sel).forEach((el,i)=>nested.push({sel,i,x:el.scrollLeft,y:el.scrollTop})));
     prevRenderV46();
+    const todayStr=pfull(new Date());
+    const hdrEl=q('header');
+    if(hdrEl){
+      let tp=hdrEl.querySelector('.today-pill');
+      if(!tp){
+        tp=document.createElement('div');
+        tp.className='today-pill';
+        const wkEl=hdrEl.querySelector('.wk');
+        if(wkEl)hdrEl.insertBefore(tp,wkEl);
+        else hdrEl.appendChild(tp);
+      }
+      tp.innerHTML=`<i></i><span>امروز: ${esc(todayStr)}</span>`;
+    }
     render5DomainNav();
     injectSubNavIfNeeded();
     enhanceOverviewV46();
