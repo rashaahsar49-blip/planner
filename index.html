@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GshJAFGkXd8y3mT3DhGqJF31brRL60VcZua73A0uuw0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0I9suonJGb/noReb+2VjSn1VZvNY+op4UdL+IgAEbE8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>پلنر هفتگی</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1535,15 +1535,90 @@ input::placeholder,textarea::placeholder{
   .cal-d.tdy .cal-num span{width:22px;height:22px;font-size:0.75rem}
   .cal-pbar{left:4px;right:4px;bottom:2px;height:2.5px}
 }
-.cal-num-row{display:flex;align-items:baseline;justify-content:space-between;gap:4px;width:100%}
-.cal-sh-day{font-size:1rem;font-weight:900;line-height:1.15;color:var(--tx)}
-.cal-sub-dates{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:0.625rem;color:var(--mu);font-weight:600;margin-top:2px;direction:ltr;font-variant-numeric:tabular-nums}
-.cal-sub-dates .g-num{color:color-mix(in srgb,var(--tx) 75%,transparent)}
-.cal-sub-dates .h-num{color:color-mix(in srgb,var(--ac) 80%,var(--mu))}
+.cal-board-cd{
+  background:linear-gradient(165deg,color-mix(in srgb,var(--sf) 92%,var(--ac2)),color-mix(in srgb,var(--sf2) 85%,var(--sf)))!important;
+  border:1px solid color-mix(in srgb,var(--ac) 20%,var(--bd))!important;
+  padding:16px 14px!important;
+}
+.cal-h{
+  font-size:0.75rem;font-weight:800;color:var(--tx);padding:8px 2px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 13%,var(--sf)),var(--sf2));
+  border-radius:11px;border:1px solid color-mix(in srgb,var(--ac) 16%,var(--bd2));
+  letter-spacing:-0.1px;
+}
+.cal-h.fri{
+  color:#e11d48;
+  background:linear-gradient(180deg,rgba(225,29,72,.14),rgba(225,29,72,.05));
+  border-color:rgba(225,29,72,.24);
+}
+.cal-d{
+  position:relative;min-height:92px;padding:8px 7px 11px!important;
+  border-radius:16px!important;border:1.5px solid var(--bd2)!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sf) 88%,transparent),var(--sf2))!important;
+  box-shadow:0 4px 12px -8px rgba(15,23,42,.18);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+.cal-d::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 34%,transparent),transparent);
+  opacity:0;transition:opacity .16s ease;
+}
+.cal-d:hover{
+  border-color:color-mix(in srgb,var(--ac) 55%,var(--bd2))!important;
+  transform:translateY(-3px);
+  box-shadow:0 10px 22px -10px color-mix(in srgb,var(--ac) 32%,rgba(15,23,42,.22));
+  background:var(--sf)!important;
+}
+.cal-d:hover::before{opacity:1}
+.cal-d.tdy{
+  border-color:var(--ok)!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--ok) 18%,var(--sf)),color-mix(in srgb,#0d9488 10%,var(--sf2)))!important;
+  box-shadow:0 8px 20px -6px color-mix(in srgb,var(--ok) 42%,transparent);
+}
+.cal-d.sel{
+  border-color:var(--ac)!important;
+  box-shadow:0 0 0 2.5px color-mix(in srgb,var(--ac) 28%,transparent),0 10px 20px -8px color-mix(in srgb,var(--ac) 35%,transparent)!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 14%,var(--sf)),var(--sf))!important;
+}
+.cal-d.hol:not(.tdy):not(.sel){
+  background:linear-gradient(160deg,rgba(225,29,72,.08),var(--sf2))!important;
+  border-color:rgba(225,29,72,.22)!important;
+}
+.cal-d.hol .cal-sh-day{color:#e11d48}
+.cal-num{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;
+}
+.cal-sh-day{
+  font-size:1.125rem;font-weight:900;line-height:1.15;color:var(--tx);
+  font-variant-numeric:tabular-nums;
+}
+.cal-d.tdy .cal-sh-day{
+  background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;
+  width:26px;height:26px;border-radius:9px;
+  display:inline-grid;place-items:center;font-size:0.875rem;
+  box-shadow:0 4px 10px rgba(22,163,74,.35);
+}
+.cal-sub-dates{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  font-size:0.6562rem;font-weight:600;margin-top:2px;direction:ltr;
+  font-variant-numeric:tabular-nums;opacity:.62;
+}
+.cal-sub-dates .g-num{
+  font-family:Vazirmatn,sans-serif;
+  color:var(--mu);
+}
+.cal-sub-dates .h-num{
+  color:var(--mu);
+  opacity:.85;
+}
 @media(max-width:640px){
-  .cal-sh-day{font-size:0.875rem!important}
-  .cal-sub-dates{font-size:0.5625rem!important;justify-content:center!important;gap:5px!important}
+  .cal-board-cd{padding:11px 8px!important}
+  .cal-d{min-height:60px!important;padding:5px 3px 8px!important;border-radius:12px!important}
+  .cal-sh-day{font-size:0.9375rem!important}
+  .cal-d.tdy .cal-sh-day{width:23px;height:23px;font-size:0.7812rem;border-radius:8px}
+  .cal-sub-dates{font-size:0.625rem!important;justify-content:center!important;gap:5px!important;margin-top:1px;opacity:.58}
   .cal-sub-dates .h-num{display:none}
+  .cal-pbar{left:4px;right:4px;bottom:2px;height:2.5px}
 }
 .cal-day-panel{
   border-inline-start:4px solid var(--ac)!important;
@@ -4531,7 +4606,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
         monthAgenda.push({d,tp:'مسکن/وام',t:rt.n||catL(rt.c),am:rt.a,done:true,col:'var(--ok)'});
       });
 
-      const gDay=dt.getDate();
+      const gDay=String(dt.getDate());
       let hDay='';
       try{
         const hp={};
@@ -4541,7 +4616,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       const pbarHtml=(tTot>0)?`<div class="cal-pbar"><i style="width:${tPct}%;background:${tPct===100?'var(--ok)':'var(--ac)'}"></i></div>`:'';
       cells+=`<div class="cal-d ${isToday?'tdy':''} ${isSel?'sel':''} ${isHol?'hol':''}" data-a="calSel" data-d="${d}">
         <div class="cal-num"><span class="cal-sh-day">${fa(d)}</span>${isToday?'<small class="bdg ok" style="font-size:0.5625rem;padding:1px 5px">امروز</small>':''}</div>
-        <div class="cal-sub-dates"><span class="g-num" title="میلادی">${fa(gDay)}</span>${hDay?`<span class="h-num" title="قمری">${hDay}</span>`:''}</div>
+        <div class="cal-sub-dates"><span class="g-num" title="میلادی">${esc(gDay)}</span>${hDay?`<span class="h-num" title="قمری">${hDay}</span>`:''}</div>
         <div class="cal-tags">${tags}</div>
         <div class="cal-dot-row">${dots}</div>
         ${pbarHtml}
@@ -4631,7 +4706,11 @@ setInterval(()=>{if(document.visibilityState==='visible'&&getGh().t&&!_ghInFligh
       </div>
       <div class="cal-flt">${fltItems.map(f=>`<button class="${calFilter===f[0]?'on':''}" data-a="calFlt" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
     </div>
-    <div class="cd" style="padding:14px 12px!important">
+    <div class="cd cal-board-cd">
+      <div class="row sb fw" style="margin-bottom:10px">
+        <span class="mu" style="font-size:0.7188rem">عدد درشت: <b>روز شمسی</b> · عدد کمرنگ: <span dir="ltr">میلادی (1–31)</span> و قمری</span>
+        <span class="bdg">${fa(n)} روز ${esc(PM[hs.m-1])}</span>
+      </div>
       <div class="cal-g">${cells}</div>
     </div>`+dayPanelHtml+agendaHtml;
   }
